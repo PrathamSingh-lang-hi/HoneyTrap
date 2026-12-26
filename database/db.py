@@ -1,23 +1,35 @@
 
+import os
 import sqlite3
 from pathlib import Path
 
-# Database location
-BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "honeytrap.db"
+# Project directory
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Use configured database path, or default to the local database
+DB_PATH = Path(
+    os.environ.get(
+        "DATABASE_PATH",
+        str(BASE_DIR / "database" / "honeytrap.db")
+    )
+)
+
+# Ensure database directory exists
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
 
 def get_connection():
     """Create and return a database connection."""
-    connection = sqlite3.connect(DB_PATH)
+    connection = sqlite3.connect(DB_PATH, timeout=30)
     connection.row_factory = sqlite3.Row
     return connection
+
 
 def initialize_database():
     """Create the events and IP intelligence tables."""
 
     with get_connection() as connection:
 
-        # Store honeypot events
         connection.execute("""
             CREATE TABLE IF NOT EXISTS events (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,7 +42,6 @@ def initialize_database():
             )
         """)
 
-        # Cache IP intelligence results
         connection.execute("""
             CREATE TABLE IF NOT EXISTS ip_intelligence (
                 ip TEXT PRIMARY KEY,
@@ -51,7 +62,8 @@ def initialize_database():
 
         connection.commit()
 
+
 if __name__ == "__main__":
     initialize_database()
     print("HoneyTrap database initialized successfully.")
-    print("Events and IP intelligence tables are ready.")
+    print(f"Database location: {DB_PATH}")
