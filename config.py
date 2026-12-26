@@ -1,3 +1,4 @@
+
 import os
 from pathlib import Path
 
@@ -7,7 +8,13 @@ BASE_DIR = Path(__file__).resolve().parent
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY")
 
-    DATABASE_PATH = BASE_DIR / "database" / "honeytrap.db"
+    DATABASE_PATH = os.environ.get(
+        "DATABASE_PATH",
+        str(BASE_DIR / "database" / "honeytrap.db")
+    )
+
+    # Public demonstration mode
+    DEMO_MODE = os.environ.get("DEMO_MODE", "false").lower() == "true"
 
     DEBUG = False
     TESTING = False

@@ -232,6 +232,14 @@ async function lookupIP(event) {
 
         const data = await response.json();
 
+        if (response.status === 403) {
+            setText(
+                "ipLookupStatus",
+                "IP intelligence is disabled in the public demo."
+            );
+            return;
+        }
+
         if (!response.ok || data.status === "error" ||
             data.status === "invalid") {
             throw new Error(data.error || "IP lookup failed");
@@ -271,9 +279,33 @@ async function lookupIP(event) {
         if (button) button.disabled = false;
     }
 }
-
 async function loadAutomaticIPIntelligence() {
     try {
+	        const demoMode = document.body.dataset.demoMode === "true";
+
+        if (demoMode) {
+            setText("autoIPCount", "Disabled");
+            setText("autoIPSuccess", "—");
+            setText("autoIPCached", "—");
+
+            const table = document.getElementById("autoIPTable");
+
+            if (table) {
+                table.replaceChildren();
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 7;
+                cell.textContent =
+                    "IP intelligence is disabled in the public demo.";
+
+                row.appendChild(cell);
+                table.appendChild(row);
+            }
+
+            return;
+        }
         const response = await fetch("/ip-intelligence");
 
         if (!response.ok) {

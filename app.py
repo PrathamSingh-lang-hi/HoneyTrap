@@ -13,23 +13,38 @@ app = Flask(
 )
 
 app.config.from_object(Config)
+initialize_database()
+
+def demo_mode():
+    return app.config.get("DEMO_MODE", False)
+
+
+def disabled_in_demo():
+    return jsonify({
+        "error": "This feature is disabled in public demo mode."
+    }), 403
+
 
 # Home route
 @app.route("/")
 def home():
     return render_template("home.html")
 
+
 # Dashboard route
 @app.route("/dashboard")
 def dashboard():
     return render_template("dashboard.html")
 
+
 # Health check
 @app.route("/health")
 def health():
     return jsonify({
-        "status": "healthy"
+        "status": "healthy",
+        "mode": "demo" if demo_mode() else "local"
     })
+
 
 # Recent security events
 @app.route("/events")
@@ -37,7 +52,8 @@ def get_events():
     with get_connection() as connection:
         rows = connection.execute(
             """
-            SELECT *
+            SELECT id, timestamp, source_ip, event_type,
+                   description, risk_score
             FROM events
             ORDER BY id DESC
             LIMIT 50
@@ -45,6 +61,7 @@ def get_events():
         ).fetchall()
 
     return jsonify([dict(row) for row in rows])
+
 
 # Threat alerts
 @app.route("/alerts")
@@ -56,6 +73,7 @@ def get_alerts():
         "total_alerts": len(alerts),
         "alerts": alerts
     })
+
 
 # Security statistics
 @app.route("/stats")
@@ -97,9 +115,13 @@ def get_stats():
         )
     })
 
+
 # Manual IP intelligence lookup
 @app.route("/ip/<ip_address>")
 def ip_intelligence(ip_address):
+
+    if demo_mode():
+        return disabled_in_demo()
 
     result = lookup_ip(ip_address)
 
@@ -108,9 +130,13 @@ def ip_intelligence(ip_address):
 
     return jsonify(result)
 
+
 # Automatic suspicious IP intelligence
 @app.route("/ip-intelligence")
 def automatic_ip_intelligence():
+
+    if demo_mode():
+        return disabled_in_demo()
 
     with get_connection() as connection:
         rows = connection.execute("""
@@ -127,7 +153,6 @@ def automatic_ip_intelligence():
         try:
             ip = ipaddress.ip_address(source_ip)
 
-            # Ignore private, localhost and reserved IPs
             if not ip.is_global:
                 continue
 
@@ -142,6 +167,7 @@ def automatic_ip_intelligence():
         "intelligence": results
     })
 
+
 # Error handlers
 @app.errorhandler(404)
 def not_found(error):
@@ -149,11 +175,13 @@ def not_found(error):
         "error": "Resource not found"
     }), 404
 
+
 @app.errorhandler(500)
 def internal_error(error):
     return jsonify({
         "error": "Internal server error"
     }), 500
+
 
 if __name__ == "__main__":
     initialize_database()

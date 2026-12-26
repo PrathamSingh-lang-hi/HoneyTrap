@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 
-<body>
+<body data-demo-mode="{{ 'true' if config.get('DEMO_MODE') else 'false' }}">
 
     <!-- SIDEBAR -->
     <aside class="sidebar">

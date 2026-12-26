@@ -7,11 +7,13 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Use configured database path, or default to the local database
+if os.environ.get("DEMO_MODE", "false").lower() == "true":
+    DEFAULT_DB_PATH = BASE_DIR / "database" / "honeytrap_demo.db"
+else:
+    DEFAULT_DB_PATH = BASE_DIR / "database" / "honeytrap.db"
+
 DB_PATH = Path(
-    os.environ.get(
-        "DATABASE_PATH",
-        str(BASE_DIR / "database" / "honeytrap.db")
-    )
+    os.environ.get("DATABASE_PATH", str(DEFAULT_DB_PATH))
 )
 
 # Ensure database directory exists

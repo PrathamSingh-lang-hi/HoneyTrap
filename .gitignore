@@ -27,3 +27,6 @@ reports/
 # Coverage
 .coverage
 htmlcov/
+
+# Local Backups
+backups/
