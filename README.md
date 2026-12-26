@@ -1,138 +1,232 @@
-# HoneyTrap
+# HoneyTrap 🍯
 
-**A Python-based honeypot and Security Operations Center (SOC) dashboard for capturing, analysing, and investigating suspicious HTTP and SSH activity.**
+**A Python-based Honeypot and Security Operations Center (SOC) platform for detecting, monitoring, and investigating suspicious network activity.**
 
-HoneyTrap combines lightweight HTTP and SSH honeypot services with a Flask dashboard, SQLite event storage, rule-based threat detection, and public-IP intelligence enrichment.
+HoneyTrap is a cybersecurity project that combines HTTP and SSH honeypots with a centralized Flask dashboard, rule-based threat detection, SQLite event storage, and IP intelligence enrichment.
 
-> **Project status:** Working prototype. Designed for controlled testing and demonstration. Additional security hardening is required before internet-facing deployment.
+It provides a controlled environment for capturing suspicious activity and visualizing potential threats through a SOC-style interface.
 
-## Features
+**Project Status:** Working Prototype | Public Demo Available
 
-- **HTTP Honeypot:** Captures suspicious HTTP requests and records security events.
-- **SSH Honeypot:** Records authentication attempts and rejects authentication without providing an interactive shell.
-- **Event Logging:** Stores timestamps, source IPs, event types, descriptions, and risk scores in SQLite.
-- **Threat Detection:** Detects repeated SSH authentication attempts, HTTP path scanning, and recurring high-risk events.
-- **SOC Dashboard:** Displays security statistics, alerts, analytics, and event history.
-- **IP Intelligence:** Enriches public IP addresses with geolocation and network information using ipwho.is.
-- **IP Caching:** Stores intelligence results in SQLite to reduce repeated API requests.
+## 🌐 Live Demo
 
-## Technology Stack
+**Public Dashboard:** https://honeytrap-demo.onrender.com/
 
-- Python
-- Flask
-- SQLite
-- Paramiko
-- HTML, CSS, JavaScript
-- ipwho.is API
+**SOC Dashboard:** https://honeytrap-demo.onrender.com/dashboard
 
-## Project Structure
+The public demonstration uses synthetic security events. It does not expose the local honeypot listeners or real local security database.
 
-\`\`\`text
+## 🚀 Features
+
+### 1. HTTP Honeypot
+- Captures suspicious HTTP requests.
+- Detects requests to sensitive paths and directories.
+- Records suspicious activity with risk scores.
+
+### 2. SSH Honeypot
+- Captures unauthorized SSH authentication attempts.
+- Records attempted login activity.
+- Rejects authentication without providing an interactive shell.
+
+### 3. Threat Detection Engine
+- Detects repeated SSH authentication attempts.
+- Identifies suspicious HTTP directory scanning.
+- Detects recurring high-risk activity.
+- Assigns alert severity based on detection rules.
+
+### 4. SOC Dashboard
+- Real-time dashboard refresh.
+- Security event statistics.
+- Threat alert monitoring.
+- Attack activity distribution.
+- Alert severity visualization.
+- Security event history.
+
+### 5. IP Intelligence
+- Public IP address investigation.
+- Geolocation and network information.
+- ISP, organization, ASN, and domain information.
+- SQLite-based intelligence caching.
+- Integration with the ipwho.is API.
+
+### 6. Public Demo Mode
+- Separate synthetic demo database.
+- Automatic demo database initialization and seeding.
+- IP intelligence endpoints disabled in public demo mode.
+- Local database remains separate from demonstration data.
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Backend | Python, Flask |
+| Database | SQLite |
+| Honeypots | Python, Paramiko |
+| Frontend | HTML, CSS, JavaScript |
+| Threat Detection | Python, Rule-based Analysis |
+| IP Intelligence | ipwho.is API |
+| Production Server | Gunicorn |
+| Deployment | Render |
+| Development Environment | Kali Linux |
+
+## 📂 Project Structure
+
+```text
 HoneyTrap/
 ├── app.py
 ├── config.py
 ├── requirements.txt
+│
 ├── database/
+│   ├── db.py
+│   └── models.py
+│
 ├── detection/
+│   └── engine.py
+│
 ├── honeypot/
 │   ├── http/
+│   │   └── server.py
 │   └── ssh/
+│       └── server.py
+│
 ├── intelligence/
-└── dashboard/
-    ├── templates/
-    └── static/
-        ├── css/
-        └── js/
-\`\`\`
+│   └── ip_lookup.py
+│
+├── dashboard/
+│   ├── templates/
+│   │   ├── home.html
+│   │   └── dashboard.html
+│   └── static/
+│       ├── css/
+│       └── js/
+│
+├── scripts/
+│   └── seed_demo.py
+│
+├── tests/
+│
+└── README.md
+```
 
-## Installation
+## ⚙️ Installation and Setup
 
-Clone the repository:
+### 1. Clone the Repository
 
-\`\`\`bash
+```bash
 git clone https://github.com/PrathamSingh-lang-hi/HoneyTrap.git
 cd HoneyTrap
-\`\`\`
+```
 
-Create a virtual environment:
+### 2. Create a Virtual Environment
 
-\`\`\`bash
+```bash
 python -m venv venv
 source venv/bin/activate
-\`\`\`
+```
 
-Install dependencies:
+### 3. Install Dependencies
 
-\`\`\`bash
+```bash
 pip install -r requirements.txt
-\`\`\`
+```
 
-Configure a secret key:
+### 4. Configure Environment
 
-\`\`\`bash
+Generate a secure secret key:
+
+```bash
 export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
-\`\`\`
+```
 
-Optional admin environment variables:
+Never commit credentials, `.env` files, or database files.
 
-\`\`\`bash
-export ADMIN_USERNAME="your-admin-name"
-export ADMIN_PASSWORD="your-strong-password"
-\`\`\`
+## ▶️ Running HoneyTrap Locally
 
-Never commit credentials or your `.env` file.
+### Start the Flask Dashboard
 
-## Running HoneyTrap
-
-Start the Flask application:
-
-\`\`\`bash
+```bash
 python app.py
-\`\`\`
+```
 
 Open:
 
-- Home: http://127.0.0.1:5000/
-- Dashboard: http://127.0.0.1:5000/dashboard
+- Homepage: http://127.0.0.1:5000/
+- SOC Dashboard: http://127.0.0.1:5000/dashboard
 
-Start the HTTP honeypot in another terminal:
+### Start the HTTP Honeypot
 
-\`\`\`bash
+In another terminal:
+
+```bash
+source venv/bin/activate
 python -m honeypot.http.server
-\`\`\`
+```
 
-Start the SSH honeypot in another terminal:
+### Start the SSH Honeypot
 
-\`\`\`bash
+In another terminal:
+
+```bash
+source venv/bin/activate
 python -m honeypot.ssh.server
-\`\`\`
+```
 
-## Security Notes
+The local honeypot listeners are configured for loopback access.
 
-- This project is currently a working prototype.
-- Honeypot listeners should not be exposed publicly without proper isolation and firewall configuration.
-- Do not publish real visitor IP addresses, credentials, databases, or security logs.
-- Public demonstrations should use synthetic event data.
-- Protect IP lookup endpoints with suitable access controls and rate limits before public deployment.
-- IP intelligence lookups use an external service.
+## 🧪 Public Demo Configuration
 
-## Roadmap
+The public demo uses a separate SQLite database containing synthetic security events.
 
-- [ ] Automated unit and integration tests.
-- [ ] Improved production configuration.
-- [ ] Rate limiting and endpoint protection.
-- [ ] Public read-only demonstration dashboard.
-- [ ] Dashboard screenshots and architecture diagram.
-- [ ] Deployment documentation.
+To initialize the demo database:
 
-## Author
+```bash
+DEMO_MODE=true python scripts/seed_demo.py
+```
+
+To run the dashboard in demo mode:
+
+```bash
+DEMO_MODE=true gunicorn --bind 127.0.0.1:8000 app:app
+```
+
+Open:
+
+http://127.0.0.1:8000/dashboard
+
+## 🔐 Security Considerations
+
+- HoneyTrap is a cybersecurity learning and demonstration project.
+- Honeypot services should not be exposed directly to the internet without appropriate isolation and security controls.
+- Public demo mode uses synthetic event data.
+- IP intelligence endpoints are disabled in public demo mode.
+- Local databases and credentials are excluded from version control.
+- External IP intelligence lookups depend on the availability of ipwho.is.
+- The project is not intended to replace a production-grade SIEM or intrusion detection platform.
+
+## 🗺️ Roadmap
+
+- [x] HTTP honeypot implementation.
+- [x] SSH honeypot implementation.
+- [x] SQLite event logging.
+- [x] Rule-based threat detection.
+- [x] SOC dashboard and analytics.
+- [x] Public IP intelligence integration.
+- [x] Separate public demo database.
+- [x] Public Render deployment.
+- [ ] Automated unit and integration testing.
+- [ ] Rate limiting and additional endpoint protection.
+- [ ] Enhanced detection rules and threat correlation.
+- [ ] Advanced analytics and reporting.
+- [ ] Architecture documentation.
+
+## 👨‍💻 Author
 
 **Pratham Singh**
 
-GitHub: https://github.com/PrathamSingh-lang-hi
-
-Project: https://github.com/PrathamSingh-lang-hi/HoneyTrap
+- GitHub: https://github.com/PrathamSingh-lang-hi
+- Repository: https://github.com/PrathamSingh-lang-hi/HoneyTrap
 
 ---
 
-Built as a cybersecurity learning and portfolio project.
+Built as a cybersecurity learning, experimentation, and portfolio project.
