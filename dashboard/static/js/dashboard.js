@@ -7,6 +7,7 @@ window.dashboardRefreshing = false;
 
 function setText(id, value) {
     const element = document.getElementById(id);
+
     if (element) {
         element.textContent = value ?? "N/A";
     }
@@ -40,20 +41,32 @@ async function loadStats() {
 
         const data = await response.json();
 
-        setText("totalEvents", data.total_events);
-        setText("highRisk", data.high_risk);
-        setText("sshAttempts", data.ssh_attempts);
-        setText("httpRequests", data.http_requests);
+        const totalEvents = Number(data.total_events) || 0;
+        const highRiskEvents = Number(data.high_risk_events) || 0;
+        const sshAttempts = Number(data.ssh_attempts) || 0;
+        const httpRequests = Number(data.http_requests) || 0;
 
-        setText("criticalAlerts", data.critical_alerts);
-        setText("highAlerts", data.high_alerts);
-        setText("normalAlerts", data.normal_alerts);
+        const otherEvents = Math.max(
+            totalEvents - sshAttempts - httpRequests,
+            0
+        );
 
-        setText("sshChartValue", data.ssh_attempts);
-        setText("httpChartValue", data.http_requests);
-        setText("otherChartValue", data.other_events);
+        setText("totalEvents", totalEvents);
+        setText("highRisk", highRiskEvents);
+        setText("sshAttempts", sshAttempts);
+        setText("httpRequests", httpRequests);
 
-        const total = Math.max(data.total_events || 1, 1);
+        setText("criticalAlerts", data.critical_alerts ?? 0);
+        setText("highAlerts", data.high_alerts ?? 0);
+
+        // The backend does not currently classify normal alerts.
+        setText("normalAlerts", 0);
+
+        setText("sshChartValue", sshAttempts);
+        setText("httpChartValue", httpRequests);
+        setText("otherChartValue", otherEvents);
+
+        const total = Math.max(totalEvents, 1);
 
         const sshBar = document.getElementById("sshBar");
         const httpBar = document.getElementById("httpBar");
@@ -61,17 +74,17 @@ async function loadStats() {
 
         if (sshBar) {
             sshBar.style.width =
-                ((data.ssh_attempts / total) * 100) + "%";
+                ((sshAttempts / total) * 100) + "%";
         }
 
         if (httpBar) {
             httpBar.style.width =
-                ((data.http_requests / total) * 100) + "%";
+                ((httpRequests / total) * 100) + "%";
         }
 
         if (otherBar) {
             otherBar.style.width =
-                ((data.other_events / total) * 100) + "%";
+                ((otherEvents / total) * 100) + "%";
         }
 
     } catch (error) {
@@ -87,11 +100,18 @@ async function loadAlerts() {
             throw new Error("Alerts request failed");
         }
 
-        const alerts = await response.json();
+        const data = await response.json();
+
+        const alerts = Array.isArray(data.alerts)
+            ? data.alerts
+            : [];
 
         const alertList = document.getElementById("alertList");
 
-        setText("alertCount", alerts.length);
+        setText(
+            "alertCount",
+            `${data.total_alerts ?? alerts.length} Alerts`
+        );
 
         if (!alertList) return;
 
@@ -118,7 +138,7 @@ async function loadAlerts() {
 
             const reasons = document.createElement("ul");
 
-            alert.reasons.forEach(reason => {
+            (alert.reasons || []).forEach(reason => {
                 const item = document.createElement("li");
                 item.textContent = reason;
                 reasons.appendChild(item);
@@ -279,9 +299,10 @@ async function lookupIP(event) {
         if (button) button.disabled = false;
     }
 }
+
 async function loadAutomaticIPIntelligence() {
     try {
-	        const demoMode = document.body.dataset.demoMode === "true";
+        const demoMode = document.body.dataset.demoMode === "true";
 
         if (demoMode) {
             setText("autoIPCount", "Disabled");
@@ -306,6 +327,7 @@ async function loadAutomaticIPIntelligence() {
 
             return;
         }
+
         const response = await fetch("/ip-intelligence");
 
         if (!response.ok) {
