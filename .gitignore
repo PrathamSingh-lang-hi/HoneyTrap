@@ -1,0 +1,29 @@
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and reports
+logs/
+reports/
+
+# Backup files
+*.backup
+*.save
+
+# Coverage
+.coverage
+htmlcov/

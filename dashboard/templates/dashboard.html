@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HoneyTrap | SOC Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>🍯 HoneyTrap</h2>
+            <p class="subtitle">Security Intelligence Platform</p>
+        </div>
+
+        <nav>
+            <a class="active" href="#overview">Overview</a>
+            <a href="#alerts">Threat Alerts</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#intelligence">IP Intelligence</a>
+            <a href="#automatic-intelligence">Automatic Intelligence</a>
+            <a href="#events">Security Events</a>
+        </nav>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            Monitoring Active
+        </div>
+
+        <div class="sidebar-footer">
+            HONEYTRAP SOC v1.0
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header id="overview">
+            <div>
+                <h1>Security Operations Center</h1>
+                <p>Real-time honeypot threat monitoring and intelligence</p>
+            </div>
+
+            <div class="header-actions">
+                <span id="lastUpdated">Waiting for data...</span>
+                <button id="refreshBtn" onclick="loadDashboard()">
+                    Refresh Data ↻
+                </button>
+            </div>
+        </header>
+
+        <!-- STATISTICS -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total Security Events</p>
+                <h2 id="totalEvents">0</h2>
+                <span>Recorded activity</span>
+            </div>
+
+            <div class="stat-card">
+                <p>High Risk Events</p>
+                <h2 id="highRisk">0</h2>
+                <span>Risk score ≥ 70</span>
+            </div>
+
+            <div class="stat-card">
+                <p>SSH Attempts</p>
+                <h2 id="sshAttempts">0</h2>
+                <span>Authentication attempts</span>
+            </div>
+
+            <div class="stat-card">
+                <p>HTTP Scans</p>
+                <h2 id="httpRequests">0</h2>
+                <span>Suspicious web requests</span>
+            </div>
+
+        </section>
+
+        <!-- ALERT OVERVIEW -->
+        <section class="alert-overview" id="alerts">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Active Threat Alerts</h2>
+                    <p>Threats detected within the last 5 minutes</p>
+                </div>
+
+                <span id="alertCount" class="alert-count">
+                    0 Alerts
+                </span>
+            </div>
+
+            <div id="alertList" class="alert-list">
+                <div class="empty-alert">
+                    Waiting for threat intelligence...
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="analytics-section" id="analytics">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Threat Analytics</h2>
+                    <p>Security activity distribution</p>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+
+                <div class="analytics-card">
+                    <h3>Attack Distribution</h3>
+
+                    <div class="chart-item">
+                        <div class="chart-label">
+                            <span>SSH Activity</span>
+                            <strong id="sshChartValue">0</strong>
+                        </div>
+                        <div class="chart-track">
+                            <div id="sshBar" class="chart-bar ssh-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="chart-item">
+                        <div class="chart-label">
+                            <span>HTTP Activity</span>
+                            <strong id="httpChartValue">0</strong>
+                        </div>
+                        <div class="chart-track">
+                            <div id="httpBar" class="chart-bar http-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="chart-item">
+                        <div class="chart-label">
+                            <span>Other Activity</span>
+                            <strong id="otherChartValue">0</strong>
+                        </div>
+                        <div class="chart-track">
+                            <div id="otherBar" class="chart-bar other-bar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>Alert Severity</h3>
+
+                    <div class="severity-item">
+                        <span class="severity-dot critical"></span>
+                        <span>Critical Alerts</span>
+                        <strong id="criticalAlerts">0</strong>
+                    </div>
+
+                    <div class="severity-item">
+                        <span class="severity-dot high"></span>
+                        <span>High Alerts</span>
+                        <strong id="highAlerts">0</strong>
+                    </div>
+
+                    <div class="severity-item">
+                        <span class="severity-dot normal"></span>
+                        <span>No Active Alert</span>
+                        <strong id="normalAlerts">0</strong>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MANUAL IP INTELLIGENCE -->
+        <section class="ip-intelligence-section" id="intelligence">
+
+            <div class="section-heading">
+                <div>
+                    <h2>IP Intelligence & Investigation</h2>
+                    <p>Investigate suspicious IP addresses and network information</p>
+                </div>
+
+                <span class="live-indicator">
+                    INTELLIGENCE MODULE
+                </span>
+            </div>
+
+            <!-- IP SEARCH -->
+            <div class="ip-search-card">
+
+                <h3>Investigate an IP Address</h3>
+
+                <p>
+                    Enter a public IP address to retrieve its geographical
+                    and network information.
+                </p>
+
+                <form id="ipSearchForm" onsubmit="lookupIP(event)">
+
+                    <input
+                        type="text"
+                        id="ipSearchInput"
+                        placeholder="Enter IP address (e.g. 8.8.8.8)"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit" id="ipSearchBtn">
+                        Investigate IP →
+                    </button>
+
+                </form>
+
+                <div id="ipLookupStatus" aria-live="polite">
+                    Ready for investigation.
+                </div>
+
+            </div>
+
+            <!-- MANUAL INVESTIGATION RESULTS -->
+            <div id="ipResult" class="ip-result-card">
+
+                <div class="ip-result-header">
+                    <div>
+                        <span class="result-label">INVESTIGATION RESULT</span>
+                        <h3 id="ipResultAddress">No IP investigated</h3>
+                    </div>
+
+                    <span id="ipResultStatus" class="ip-status-badge">
+                        WAITING
+                    </span>
+                </div>
+
+                <div class="ip-information-grid">
+
+                    <div class="ip-info-item">
+                        <span>Country</span>
+                        <strong id="ipCountry">—</strong>
+                    </div>
+
+                    <div class="ip-info-item">
+                        <span>Region</span>
+                        <strong id="ipRegion">—</strong>
+                    </div>
+
+                    <div class="ip-info-item">
+                        <span>City</span>
+                        <strong id="ipCity">—</strong>
+                    </div>
+
+                    <div class="ip-info-item">
+                        <span>ISP</span>
+                        <strong id="ipISP">—</strong>
+                    </div>
+
+                    <div class="ip-info-item">
+                        <span>Organisation</span>
+                        <strong id="ipOrganization">—</strong>
+                    </div>
+
+                    <div class="ip-info-item">
+                        <span>ASN</span>
+                        <strong id="ipASN">—</strong>
+                    </div>
+
+                    <div class="ip-info-item">
+                        <span>Network Type</span>
+                        <strong id="ipNetworkType">—</strong>
+                    </div>
+
+                    <div class="ip-info-item">
+                        <span>Domain</span>
+                        <strong id="ipDomain">—</strong>
+                    </div>
+
+                    <div class="ip-info-item">
+                        <span>Coordinates</span>
+                        <strong id="ipCoordinates">—</strong>
+                    </div>
+
+                    <div class="ip-info-item">
+                        <span>Timezone</span>
+                        <strong id="ipTimezone">—</strong>
+                    </div>
+
+                </div>
+
+                <p class="ip-disclaimer">
+                    Geolocation and network details are estimates.
+                    Hosting classification does not automatically mean malicious activity.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- AUTOMATIC SUSPICIOUS IP INTELLIGENCE -->
+        <section
+            class="automatic-intelligence"
+            id="automatic-intelligence"
+        >
+
+            <div class="section-heading">
+                <div>
+                    <h2>Suspicious IP Intelligence</h2>
+                    <p>
+                        Automatically investigated public IP addresses
+                        detected by HoneyTrap
+                    </p>
+                </div>
+
+                <span class="live-indicator">
+                    AUTO INVESTIGATION
+                </span>
+            </div>
+
+            <!-- AUTOMATIC IP STATISTICS -->
+            <div class="ip-auto-summary">
+
+                <div class="ip-auto-stat">
+                    <span>Public IPs Identified</span>
+                    <strong id="autoIPCount">0</strong>
+                </div>
+
+                <div class="ip-auto-stat">
+                    <span>Successful Lookups</span>
+                    <strong id="autoIPSuccess">0</strong>
+                </div>
+
+                <div class="ip-auto-stat">
+                    <span>Cached Results</span>
+                    <strong id="autoIPCached">0</strong>
+                </div>
+
+            </div>
+
+            <!-- AUTOMATIC IP TABLE -->
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>Country</th>
+                            <th>City</th>
+                            <th>ISP</th>
+                            <th>Organisation</th>
+                            <th>Network Type</th>
+                            <th>Last Checked</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="autoIPTable">
+
+                        <tr>
+                            <td colspan="7">
+                                Waiting for public IP activity...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="ip-disclaimer">
+                Only globally routable public IP addresses are investigated.
+                Location information is approximate.
+            </p>
+
+        </section>
+
+        <!-- SECURITY EVENTS -->
+        <section class="events-section" id="events">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Security Events</h2>
+                    <p>Latest recorded honeypot activity</p>
+                </div>
+
+                <span class="live-indicator">
+                    LIVE MONITORING
+                </span>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Timestamp</th>
+                            <th>Source IP</th>
+                            <th>Event Type</th>
+                            <th>Description</th>
+                            <th>Risk Score</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="eventTable">
+
+                        <tr>
+                            <td colspan="6">
+                                Loading security events...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <span>HoneyTrap Security Monitoring System</span>
+            <span>Local Monitoring Environment · v1.0</span>
+        </footer>
+
+    </main>
+
+    <script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>
